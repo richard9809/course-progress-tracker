@@ -73,13 +73,26 @@ Delivered as one vertical slice: enroll → view lessons → complete a lesson �
 - `GET /api/students/{sid}/courses`: every Course with `enrolled` and `progress` (null when not enrolled).
 - `POST /api/students/{sid}/enrollments` with body `{courseId}`: 201; 409 on duplicate.
 - `GET /api/students/{sid}/courses/{cid}`: Course with Lessons ordered by position, each with `completed`, plus `progress`; 409 if not enrolled.
-- `PUT /api/students/{sid}/lessons/{lid}/completion`: returns `{lessonId, completed, courseId, progress}`.
-- `DELETE /api/students/{sid}/lessons/{lid}/completion`: same shape.
+- `PUT /api/students/{sid}/lessons/{lid}/completion`: always returns `completed: true`. Body `{lessonId, completed, courseId, progress}`.
+- `DELETE /api/students/{sid}/lessons/{lid}/completion`: always returns `completed: false`. Same body shape.
 - `progress` is `{completed, total, percent}`.
 - Complete/incomplete responses carry fresh Progress so the UI needs no second fetch.
+- `detail` in every ProblemDetail is a readable sentence the frontend shows as-is in its banner.
+- Example 409 (Student 1 completing a Lesson in Course 2 without Enrollment):
 
-**Performance**
-- The Course list computes Progress for all Courses with a single aggregate (GROUP BY) query, not one query per Course.
+```json
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Student 1 is not enrolled in course 2",
+  "instance": "/api/students/1/lessons/7/completion"
+}
+```
+
+**Performance and Progress source of truth**
+- The Course list gets counts for all Courses with a single aggregate (GROUP BY) query, not one query per Course. The query returns counts only: completed and total Lessons per Course. It never computes a percentage.
+- The percentage is always computed by the one Java Progress function (the Seam 2 unit-tested function). No percentage logic in SQL or anywhere else, so there is a single source of truth.
 
 **Schema and seeding**
 - Flyway owns the schema: one initial migration (tables, foreign keys, unique constraints on Student + Course and Student + Lesson) and a second seed migration. Hibernate only validates.
@@ -95,7 +108,7 @@ Delivered as one vertical slice: enroll → view lessons → complete a lesson �
 
 - A good test exercises external behavior only: HTTP in, status code and JSON out, or a pure function's input and output. It never asserts on entities, repositories or internal calls, so internals can be refactored without breaking tests.
 - **Seam 1 (primary): the backend HTTP API.** Full-application tests over real HTTP against real MySQL 8 via Testcontainers, running the same Flyway migrations and seed as production. No H2, so MySQL constraint behavior is real. Cases: enroll; duplicate enroll → 409; view lessons; complete; repeat complete is idempotent; un-complete; repeat un-complete is idempotent; completing a Lesson in an unenrolled Course → 409; viewing an unenrolled Course → 409; unknown Student/Course/Lesson → 404; Progress values after each change; the 0-Lesson Course shows 0%; Students' Progress is independent.
-- **Seam 2 (small): the Progress calculation** as a pure unit test: 0 Lessons, rounding down (1 of 3 → 33), all done → 100, none done → 0.
+- **Seam 2 (small): the Progress calculation** (the single Java function every endpoint uses) as a pure unit test: 0 Lessons, rounding down (1 of 3 → 33), all done → 100, none done → 0.
 - Optional: one test that the Course list endpoint uses a fixed number of queries regardless of Course count.
 - No frontend tests beyond an optional single smoke test.
 - Prior art: none; the repo is empty.
