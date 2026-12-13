@@ -2,10 +2,13 @@ import type { CourseDetail as CourseDetailData } from './api'
 
 interface Props {
   course: CourseDetailData
+  /** true while a completion request is in flight; all checkboxes wait so progress updates arrive in order */
+  saving: boolean
+  onToggle: (lessonId: number, completed: boolean) => void
   onBack: () => void
 }
 
-export function CourseDetail({ course, onBack }: Props) {
+export function CourseDetail({ course, saving, onToggle, onBack }: Props) {
   const { progress } = course
   return (
     <section>
@@ -25,8 +28,17 @@ export function CourseDetail({ course, onBack }: Props) {
         <ol className="lesson-list">
           {course.lessons.map((lesson) => (
             <li key={lesson.id} className={lesson.completed ? 'done' : undefined}>
-              <span aria-label={lesson.completed ? 'completed' : 'not completed'}>{lesson.completed ? '✓' : '○'}</span>{' '}
-              {lesson.title}
+              <label>
+                {/* Controlled by server state: the box only changes once the server has confirmed. */}
+                <input
+                  type="checkbox"
+                  checked={lesson.completed}
+                  // aria-disabled, not disabled: a disabled input drops keyboard focus after every toggle.
+                  aria-disabled={saving}
+                  onChange={(e) => !saving && onToggle(lesson.id, e.target.checked)}
+                />{' '}
+                {lesson.title}
+              </label>
             </li>
           ))}
         </ol>

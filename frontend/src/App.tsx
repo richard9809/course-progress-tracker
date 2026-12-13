@@ -11,6 +11,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [enrollingId, setEnrollingId] = useState<number | null>(null)
   const [openCourse, setOpenCourse] = useState<CourseDetailData | null>(null)
+  const [saving, setSaving] = useState(false)
   // Latest selected student, readable from async callbacks that must ignore a stale student.
   const studentIdRef = useRef<number | null>(null)
   // Bumped whenever the detail view is opened, closed or the student changes; a response applies only if it still matches.
@@ -56,6 +57,7 @@ export default function App() {
     setError(null)
     setEnrollingId(null)
     setOpenCourse(null)
+    setSaving(false)
     setStudentId(id)
   }
 
@@ -86,9 +88,41 @@ export default function App() {
       })
   }
 
+  function toggleLesson(lessonId: number, completed: boolean) {
+    if (studentId === null || saving) return
+    const forStudent = studentId
+    const request = detailRequestRef.current
+    const current = () => request === detailRequestRef.current && forStudent === studentIdRef.current
+    setError(null)
+    setSaving(true)
+    api
+      .setCompletion(forStudent, lessonId, completed)
+      .then((result) => {
+        if (!current()) return
+        // Progress comes from the response, not from local arithmetic.
+        setOpenCourse((course) =>
+          course && course.id === result.courseId
+            ? {
+                ...course,
+                progress: result.progress,
+                lessons: course.lessons.map((l) => (l.id === result.lessonId ? { ...l, completed: result.completed } : l)),
+              }
+            : course,
+        )
+      })
+      .catch((e: Error) => {
+        // Nothing was changed locally, so the checkbox keeps its previous state; just explain why.
+        if (current()) setError(e.message)
+      })
+      .finally(() => {
+        if (current()) setSaving(false)
+      })
+  }
+
   function closeCourse() {
     detailRequestRef.current++ // drop any detail response still in flight
     setError(null)
+    setSaving(false)
     setOpenCourse(null)
     if (studentId !== null) reloadCourses(studentId)
   }
@@ -128,7 +162,7 @@ export default function App() {
         <>
           <StudentPicker students={students} selectedId={studentId} onSelect={selectStudent} />
           {openCourse ? (
-            <CourseDetail course={openCourse} onBack={closeCourse} />
+            <CourseDetail course={openCourse} saving={saving} onToggle={toggleLesson} onBack={closeCourse} />
           ) : (
             <>
               <h2>Courses</h2>

@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 (View an enrolled course's lessons)
 
-**Status:** ready-for-agent
+**Status:** ready-for-agent (done)
 
 **Spec:** `../spec.md` (Domain rules; Enrollment rules; API contract; Frontend behaviour; Testing Decisions)
 
