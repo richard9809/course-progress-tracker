@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (Course list with progress)
 
-**Status:** ready-for-agent (done)
+**Status:** done
 
 **Spec:** `../spec.md` (Enrollment rules; API contract)
 

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human (DDL approved; built and tests passing)
+**Status:** done
 
 **Spec:** `../spec.md` (Implementation Decisions: schema and seeding, API contract; Testing Decisions: Seam 1)
 
