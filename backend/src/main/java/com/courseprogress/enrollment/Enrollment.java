@@ -22,6 +22,11 @@ public class Enrollment {
     protected Enrollment() {
     }
 
+    public Enrollment(Long studentId, Long courseId) {
+        this.studentId = studentId;
+        this.courseId = courseId;
+    }
+
     public Long getStudentId() {
         return studentId;
     }

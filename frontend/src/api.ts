@@ -18,8 +18,8 @@ export interface CourseSummary {
 }
 
 /** Throws an Error whose message is the server's ProblemDetail `detail`, ready to show as-is. */
-async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url)
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init)
   if (!response.ok) {
     let message = `Request failed (${response.status})`
     try {
@@ -34,6 +34,12 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export const api = {
-  listStudents: () => getJson<Student[]>('/api/students'),
-  listCourses: (studentId: number) => getJson<CourseSummary[]>(`/api/students/${studentId}/courses`),
+  listStudents: () => request<Student[]>('/api/students'),
+  listCourses: (studentId: number) => request<CourseSummary[]>(`/api/students/${studentId}/courses`),
+  enroll: (studentId: number, courseId: number) =>
+    request<CourseSummary>(`/api/students/${studentId}/enrollments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courseId }),
+    }),
 }
