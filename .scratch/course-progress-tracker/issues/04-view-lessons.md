@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Enroll in a course)
 
-**Status:** ready-for-agent
+**Status:** ready-for-agent (done)
 
 **Spec:** `../spec.md` (API contract; Enrollment rules; Frontend behaviour)
 

@@ -17,6 +17,20 @@ export interface CourseSummary {
   progress: Progress | null
 }
 
+export interface Lesson {
+  id: number
+  title: string
+  position: number
+  completed: boolean
+}
+
+export interface CourseDetail {
+  id: number
+  title: string
+  lessons: Lesson[]
+  progress: Progress
+}
+
 /** Throws an Error whose message is the server's ProblemDetail `detail`, ready to show as-is. */
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
@@ -36,6 +50,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   listStudents: () => request<Student[]>('/api/students'),
   listCourses: (studentId: number) => request<CourseSummary[]>(`/api/students/${studentId}/courses`),
+  getCourse: (studentId: number, courseId: number) =>
+    request<CourseDetail>(`/api/students/${studentId}/courses/${courseId}`),
   enroll: (studentId: number, courseId: number) =>
     request<CourseSummary>(`/api/students/${studentId}/enrollments`, {
       method: 'POST',

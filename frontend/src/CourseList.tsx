@@ -5,14 +5,23 @@ interface Props {
   /** id of the course being enrolled in, if a request is in flight */
   enrollingId: number | null
   onEnroll: (courseId: number) => void
+  onOpen: (courseId: number) => void
 }
 
-export function CourseList({ courses, enrollingId, onEnroll }: Props) {
+export function CourseList({ courses, enrollingId, onEnroll, onOpen }: Props) {
   return (
     <ul className="course-list">
       {courses.map((course) => (
         <li key={course.id}>
-          <h3>{course.title}</h3>
+          <h3>
+            {course.progress ? (
+              <button className="link" onClick={() => onOpen(course.id)}>
+                {course.title}
+              </button>
+            ) : (
+              course.title
+            )}
+          </h3>
           {course.progress ? (
             <div>
               <progress max={100} value={course.progress.percent} />{' '}

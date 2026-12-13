@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, type CourseSummary, type Student } from './api'
+import { api, type CourseDetail as CourseDetailData, type CourseSummary, type Student } from './api'
+import { CourseDetail } from './CourseDetail'
 import { CourseList } from './CourseList'
 import { StudentPicker } from './StudentPicker'
 
@@ -9,8 +10,11 @@ export default function App() {
   const [courses, setCourses] = useState<CourseSummary[]>([])
   const [error, setError] = useState<string | null>(null)
   const [enrollingId, setEnrollingId] = useState<number | null>(null)
+  const [openCourse, setOpenCourse] = useState<CourseDetailData | null>(null)
   // Latest selected student, readable from async callbacks that must ignore a stale student.
   const studentIdRef = useRef<number | null>(null)
+  // Bumped whenever the detail view is opened, closed or the student changes; a response applies only if it still matches.
+  const detailRequestRef = useRef(0)
 
   useEffect(() => {
     api
@@ -47,10 +51,46 @@ export default function App() {
 
   function selectStudent(id: number) {
     studentIdRef.current = id // synchronously, so in-flight responses for the old student see the change
+    detailRequestRef.current++
     setCourses([])
     setError(null)
     setEnrollingId(null)
+    setOpenCourse(null)
     setStudentId(id)
+  }
+
+  function reloadCourses(forStudent: number) {
+    api
+      .listCourses(forStudent)
+      .then((list) => {
+        if (forStudent === studentIdRef.current) setCourses(list)
+      })
+      .catch(() => {})
+  }
+
+  function openCourseDetail(courseId: number) {
+    if (studentId === null) return
+    const forStudent = studentId
+    const request = ++detailRequestRef.current
+    const current = () => request === detailRequestRef.current && forStudent === studentIdRef.current
+    setError(null)
+    api
+      .getCourse(forStudent, courseId)
+      .then((detail) => {
+        if (current()) setOpenCourse(detail)
+      })
+      .catch((e: Error) => {
+        if (!current()) return
+        setError(e.message)
+        reloadCourses(forStudent) // keep the list consistent with the message (e.g. "not enrolled")
+      })
+  }
+
+  function closeCourse() {
+    detailRequestRef.current++ // drop any detail response still in flight
+    setError(null)
+    setOpenCourse(null)
+    if (studentId !== null) reloadCourses(studentId)
   }
 
   function enroll(courseId: number) {
@@ -69,12 +109,7 @@ export default function App() {
         if (forStudent !== studentIdRef.current) return
         setError(e.message)
         // Re-sync with the server so the list never contradicts the message (e.g. "already enrolled").
-        api
-          .listCourses(forStudent)
-          .then((list) => {
-            if (forStudent === studentIdRef.current) setCourses(list)
-          })
-          .catch(() => {})
+        reloadCourses(forStudent)
       })
       .finally(() => {
         if (forStudent === studentIdRef.current) setEnrollingId(null)
@@ -92,8 +127,14 @@ export default function App() {
       {studentId !== null && (
         <>
           <StudentPicker students={students} selectedId={studentId} onSelect={selectStudent} />
-          <h2>Courses</h2>
-          <CourseList courses={courses} enrollingId={enrollingId} onEnroll={enroll} />
+          {openCourse ? (
+            <CourseDetail course={openCourse} onBack={closeCourse} />
+          ) : (
+            <>
+              <h2>Courses</h2>
+              <CourseList courses={courses} enrollingId={enrollingId} onEnroll={enroll} onOpen={openCourseDetail} />
+            </>
+          )}
         </>
       )}
     </main>
