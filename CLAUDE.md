@@ -12,6 +12,10 @@ Default five labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
+## Coding standards
+
+Review against `CODING_STANDARDS.md`.
+
 ## Verification guardrails
 
 - Before starting any server or container, check ports 8080, 5173 and 3307. If anything is running, don't stop it or reuse it; ask the user.
