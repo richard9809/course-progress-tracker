@@ -2,6 +2,10 @@
 
 Read during review. Judgement calls only: mechanical rules belong in lint, tests or CI.
 
+## Settled decisions
+
+Review against `.scratch/course-progress-tracker/requirements.md`, the record of decisions the owner has already made (status codes, API shapes, scope). Treat a divergence from it as a finding and agreement with it as correct.
+
 ## Frontend
 
 ### Async responses
