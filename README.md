@@ -6,7 +6,7 @@ See `GLOSSARY.md` for the vocabulary and `.scratch/course-progress-tracker/spec.
 ## Prerequisites
 
 - Docker (for MySQL 8 and for the tests)
-- JDK 21 or newer (the build targets Java 21)
+- JDK 21 or newer (the build targets Java 21 and fails fast on older JDKs). SDKMAN users: `sdk env` picks up `.sdkmanrc`
 - Maven 3.9+
 - Node 20.19+ or 22.12+ (frontend)
 
