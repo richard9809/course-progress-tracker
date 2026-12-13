@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Backend foundation, including the owner's DDL review)
 
-**Status:** ready-for-agent
+**Status:** ready-for-agent (done)
 
 **Spec:** `../spec.md` (Progress source of truth; API contract; Frontend behaviour)
 

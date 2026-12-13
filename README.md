@@ -8,6 +8,7 @@ See `GLOSSARY.md` for the vocabulary and `.scratch/course-progress-tracker/spec.
 - Docker (for MySQL 8 and for the tests)
 - JDK 21 or newer (the build targets Java 21)
 - Maven 3.9+
+- Node 20.19+ or 22.12+ (frontend)
 
 ## Run the backend
 
@@ -27,6 +28,16 @@ Check it works:
 ```sh
 curl http://localhost:8080/api/students
 ```
+
+## Run the frontend
+
+```sh
+cd frontend
+npm install
+npm run dev   # http://localhost:5173, proxies /api to the backend on :8080
+```
+
+Start the database and backend first. Pick a student from the dropdown to see the course list.
 
 Stop and wipe the database (re-seeds on next start):
 
